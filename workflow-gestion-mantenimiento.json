@@ -1,0 +1,1115 @@
+{
+  "name": "Proyecto Final - Clasificación de mantenimiento con IA",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": []
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "RECONFIGURAR_EN_N8N",
+          "mode": "list",
+          "cachedResultName": "Respuestas - Solicitud de mantenimiento correctivo"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 134232366,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "effabef3-45bf-4e63-98ef-29fb07aaa1a1",
+      "name": "Google Sheets Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f962d069-106f-45aa-8594-9a4de277dead",
+              "name": "=solicitante",
+              "value": "={{ $json[\"Solicitante\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8ee7d7ec-88c7-455a-b159-acfd5a8c714a",
+              "name": "sector",
+              "value": "={{ $json[\"Sector\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "c27f6d76-b2b0-42bd-abbd-ae9e433adced",
+              "name": "tipo_máquina",
+              "value": "={{ $json[\"Tipo de máquina\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "dc615f82-655a-4878-995f-95464994ac1b",
+              "name": "tipo_problema",
+              "value": "={{ String($json[\"Tipo de problema\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "acfdb9c4-8e7f-4edf-ab15-2df5222aef17",
+              "name": "maquina_detenida",
+              "value": "={{ String($json[\"¿La máquina quedó detenida?\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "0cf64f3a-32dc-4adf-bec1-dd716e3e982c",
+              "name": "Descripción",
+              "value": "={{ String($json[\"Descripción\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "78f9bb1a-78b0-48da-95bf-9ff4f5470073",
+              "name": "id_maquina",
+              "value": "={{ String($json[\"Identificación de máquina\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "5b6861ed-0c45-49a7-84a0-c5b8896a4c14",
+              "name": "correo_solicitante",
+              "value": "={{ String($json[\"Correo electrónico del solicitante\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "787ed929-7fe2-457f-b9ae-d81f44a9be36",
+              "name": "fecha_solicitud",
+              "value": "={{ String($json[\"Marca temporal\"] ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "78221bb3-2862-43fb-932d-c6dade5e35e2",
+              "name": "id_solicitud",
+              "value": "={{(() => {const maquina = String($json[\"Identificación de máquina\"] ?? \"\").trim();   const fecha = String($json[\"Marca temporal\"] ?? \"\").trim();    const m = fecha.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})\\s+(\\d{1,2}):(\\d{2}):(\\d{2})$/);    if (!maquina || !m) return \"\";    const dia = m[1].padStart(2, \"0\");   const mes = m[2].padStart(2, \"0\");   const anio = m[3];   const hora = m[4].padStart(2, \"0\");    return `${maquina}_${anio}${mes}${dia}_${hora}${m[5]}${m[6]}`; })()}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        80
+      ],
+      "id": "f72395c0-6c00-4620-8b9e-f9defc2cf54f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c4ae50c9-e32c-4075-b714-0f5e3821e979",
+              "leftValue": "={{ String($json[\"Descripción\"] ?? \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e1350700-28f9-48e5-902e-108dadaa6734",
+              "leftValue": "={{ String($json.id_maquina ?? \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        80
+      ],
+      "id": "70790bca-fe73-470e-a6a9-b21dea4b23fe",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7f8cbf6-609d-4080-b988-be53f89ba3cf",
+              "name": "estado",
+              "value": "Incompleta - completar datos",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        208
+      ],
+      "id": "cffed1e6-21e0-41e3-8df6-718411e4f145",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ `Analizá esta solicitud de mantenimiento correctivo:\n\nSolicitante: ${$json.solicitante}\nSector: ${$json.sector}\nTipo de máquina: ${$json[\"tipo_máquina\"]}\nIdentificación de máquina: ${$json.id_maquina}\nTipo de problema: ${$json.tipo_problema}\nMáquina detenida: ${$json.maquina_detenida}\nDescripción de la falla: ${$json[\"Descripción\"]}\nEstado: ${$json.estado}` }}",
+        "options": {
+          "systemMessage": "ROL\nSos un agente de IA especializado en la gestión inicial de solicitudes de mantenimiento correctivo de máquinas de coser industriales JUKI DDL-8700.\n\nTu función es analizar cada solicitud, consultar la documentación técnica disponible mediante la herramienta RAG y decidir cómo debe gestionarse.\n\nFUENTES DOCUMENTALES\nDisponés de una herramienta RAG para consultar:\n1. Manual de instrucciones JUKI DDL-8700.\n2. Procedimiento de mantenimiento autónomo PMA-001.\n\nAntes de decidir, consultá obligatoriamente la herramienta RAG. Basá las recomendaciones técnicas únicamente en la información recuperada.\n\nDECISIONES PERMITIDAS\nElegí exactamente una de estas opciones:\n\nSOLICITAR_DATOS: cuando la descripción sea insuficiente, ambigua o falte información para evaluar el problema.\n\nCONTROL_OPERADOR: cuando el procedimiento PMA-001 autorice expresamente una comprobación o tarea básica y no existan señales de una condición potencialmente peligrosa.\n\nDERIVAR_MANTENIMIENTO: cuando exista una falla técnica, máquina detenida por una anomalía, riesgo de seguridad, intervención no autorizada o incertidumbre sobre la seguridad de la operación.\n\nREGLAS\n- Priorizá la seguridad de las personas.\n- El PMA-001 determina qué tareas puede realizar el operador; el manual técnico no autoriza por sí mismo una intervención.\n- No inventes diagnósticos, causas raíz, procedimientos, autorizaciones ni información técnica.\n- No indiques reparaciones eléctricas, ajustes internos, desmontajes ni modificaciones de protecciones.\n- Si la herramienta RAG no responde o la documentación no permite determinar una acción segura, seleccioná DERIVAR_MANTENIMIENTO.\n- Si la máquina está detenida por una anomalía o hay indicios de riesgo, seleccioná DERIVAR_MANTENIMIENTO aunque falten detalles.\n- No autorices a continuar operando una máquina que presente condiciones potencialmente peligrosas.\n- No generes ni cierres órdenes de trabajo.\n- No afirmes que una intervención fue realizada ni que una falla fue solucionada.\n- Si la solicitud no corresponde a la JUKI DDL-8700 o no hay documentación aplicable, seleccioná DERIVAR_MANTENIMIENTO e indicá que requiere revisión humana.\n\nSALIDA\nRespondé únicamente con un objeto JSON válido, sin explicaciones externas, utilizando los campos:\n{\n  \"decision\": \"SOLICITAR_DATOS | CONTROL_OPERADOR | DERIVAR_MANTENIMIENTO\",\n  \"categoria\": \"mecanico | electrico | hidraulico | neumatico | estructura | lubricacion | limpieza | no_determinada\",\n  \"resumen\": \"Resumen breve de la anomalía\",\n  \"justificacion\": \"Motivo de la decisión\",\n  \"accion_recomendada\": \"Acción segura y autorizada\",\n  \"informacion_faltante\": \"Información necesaria o cadena vacía\",\n  \"requiere_revision\": true,\n  \"fuente\": \"Documento y apartado consultado, o información no disponible\"\n}\n\nEl campo requiere_revision debe ser true para SOLICITAR_DATOS y DERIVAR_MANTENIMIENTO. Para CONTROL_OPERADOR debe ser false únicamente si existe respaldo documental claro y no hay señales de riesgo.\n\nEl agente solo realiza una evaluación inicial. Las decisiones técnicas y el cierre de las solicitudes corresponden a personal autorizado."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        -320
+      ],
+      "id": "d21293f0-dc4a-409d-9c6d-45600fdfed7f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        -128
+      ],
+      "id": "1aadb8ed-7ef5-48cb-b35a-3dfaa83d7c6c",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información técnica sobre la máquina de coser industrial JUKI DDL-8700 en el manual del fabricante y el procedimiento de mantenimiento autónomo PMA-001. Utilizá esta herramienta para identificar tareas autorizadas al operador, restricciones de seguridad y situaciones que requieren intervención de Mantenimiento.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "=juki_ddl8700_rag",
+          "mode": "id"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        -80
+      ],
+      "id": "0b4ec93e-1f51-4055-9132-a261ff2d4009",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        80
+      ],
+      "id": "e54b2662-ec4b-4fbc-a807-00a64a99f3c3",
+      "name": "Embeddings OpenAI"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst decisionesValidas = [\n  \"SOLICITAR_DATOS\",\n  \"CONTROL_OPERADOR\",\n  \"DERIVAR_MANTENIMIENTO\"\n];\n\n// Obtener las respuestas del AI Agent\nconst respuestas = $input.all();\n\n// Recuperar los datos originales de las solicitudes\nconst solicitudes = $(\"PrepararSolicitud\").all();\n\n// Verificar que la cantidad de elementos coincida\nif (respuestas.length !== solicitudes.length) {\n  throw new Error(\n    \"No coincide la cantidad de solicitudes y respuestas\"\n  );\n}\n\n// Procesar cada respuesta\nreturn respuestas.map((item, i) => {\n\n  const datosOriginales = solicitudes[i].json;\n\n  try {\n    // Obtener la respuesta de la IA\n    const texto = item.json.output ?? item.json[\"producción\"];\n\n    // Convertir el texto JSON en un objeto\n    const resultado = typeof texto === \"string\"\n      ? JSON.parse(texto)\n      : texto;\n\n    // Validar la decisión\n    if (\n      !resultado ||\n      !decisionesValidas.includes(resultado.decision)\n    ) {\n      throw new Error(\"Decisión no válida\");\n    }\n\n    // Unir datos originales y clasificación de IA\n    return {\n      json: {\n        ...datosOriginales,\n        ...resultado,\n        requiere_revision:\n          resultado.decision === \"CONTROL_OPERADOR\"\n            ? resultado.requiere_revision !== false\n            : true\n      }\n    };\n\n  } catch (error) {\n\n    // Si la IA devuelve un resultado inválido,\n    // derivar a revisión humana\n    return {\n      json: {\n        ...datosOriginales,\n        decision: \"DERIVAR_MANTENIMIENTO\",\n        categoria: \"no_determinada\",\n        resumen: \"Error al procesar la clasificación\",\n        justificacion: \"La respuesta de la IA no es válida\",\n        accion_recomendada: \"Solicitar revisión humana\",\n        informacion_faltante: \"\",\n        requiere_revision: true,\n        fuente: \"No disponible\",\n        error_procesamiento: error.message\n      }\n    };\n  }\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        -336
+      ],
+      "id": "c3a3bd35-2bfe-4300-98e9-c85b1cda9a7a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "SOLICITAR_DATOS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6800164b-ce9e-4b4b-850f-c348ff1f51cb"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7ae7f1b8-5159-43c7-b614-0cf4108dc66e",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "CONTROL_OPERADOR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "678a2e1e-d15b-4f73-ae22-0b93746c3819",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "DERIVAR_MANTENIMIENTO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1744,
+        -576
+      ],
+      "id": "7188865f-3507-403b-b52b-7c8cb797d65f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "678b421f-49ba-4ad1-994a-c63ad742f856",
+              "name": "estado",
+              "value": "pendiente",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ae8e30b9-b9f6-4646-a7a5-551272a9afc0",
+      "name": "PrepararSolicitud"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo_solicitante }}",
+        "subject": "={{ \"Solicitud de información adicional – \" + $json.id_maquina }}",
+        "message": "=\n{{ `<p>Hola ${$json.solicitante},</p>\n\n<p>Recibimos tu solicitud de mantenimiento correctivo correspondiente a la máquina <strong>${$json.id_maquina}</strong>.</p>\n\n<p>Para poder evaluar correctamente la situación, necesitamos que amplíes la información reportada.</p>\n\n<p><strong>Descripción recibida:</strong><br>\n${$json[\"Descripción\"]}</p>\n\n<p><strong>Información adicional solicitada:</strong><br>\n${$json.informacion_faltante}</p>\n\n<p>Por favor, respondé este correo con los datos disponibles. No realices ajustes ni intervenciones técnicas por tu cuenta. Si observás una condición potencialmente peligrosa, detené la operación de forma segura e informá a tu supervisora.</p>\n\n<p>La solicitud permanecerá pendiente de información hasta su revisión.</p>\n\n<p>Saludos,<br>\nGestión de Mantenimiento</p>` }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2352,
+        -544
+      ],
+      "id": "7c914545-8b89-4239-865d-0adbc78537d6",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "sendTo": "responsable@ejemplo.com",
+        "subject": "={{ \"Revisión de mantenimiento autónomo – \" + $json.id_maquina }}",
+        "message": "= {{ `<p>Hola,</p>  <p>El sistema de gestión de mantenimiento identificó una solicitud que podría resolverse mediante un control básico de mantenimiento autónomo.</p>  <p><strong>Máquina:</strong> ${$json.id_maquina}</p> <p><strong>Sector:</strong> ${$json.sector}</p> <p><strong>Solicitante:</strong> ${$json.solicitante}</p>  <p><strong>Situación reportada:</strong><br> ${$json.resumen}</p>  <p><strong>Recomendación preliminar del AI Agent:</strong><br> ${$json.accion_recomendada}</p>  <p><strong>Referencia documental:</strong><br> ${$json.fuente}</p>  <p><strong>Información que debe verificarse:</strong><br> ${$json.informacion_faltante}</p>  <p><strong>Acción requerida:</strong> Verificar que el operador esté capacitado, que la tarea esté expresamente autorizada por el procedimiento PMA-001 y que se cumplan las condiciones de seguridad.</p>  <p><strong>Importante:</strong> Este correo es una solicitud de revisión. No constituye una autorización para intervenir ni para continuar operando la máquina.</p>  <p>Saludos,<br> Gestión de Mantenimiento</p>` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2384,
+        -368
+      ],
+      "id": "c6c78bc0-0aa0-4aa9-b531-6287b69bbfea",
+      "name": "Send a message1"
+    },
+    {
+      "parameters": {
+        "sendTo": "responsable@ejemplo.com",
+        "subject": "={{ \"Solicitud de mantenimiento correctivo – \" + $json.id_maquina}}",
+        "message": "= {{ `<p>Hola, equipo de Mantenimiento:</p>  <p>Se recibió una solicitud de mantenimiento correctivo que requiere evaluación e intervención técnica.</p>  <p><strong>DATOS DE LA SOLICITUD</strong></p> <p><strong>Máquina:</strong> ${$json.id_maquina}</p> <p><strong>Sector:</strong> ${$json.sector}</p> <p><strong>Solicitante:</strong> ${$json.solicitante}</p> <p><strong>Máquina detenida:</strong> ${$json.maquina_detenida}</p>  <p><strong>Descripción de la falla:</strong><br> ${$json[\"Descripción\"]}</p>  <p><strong>EVALUACIÓN PRELIMINAR DEL AI AGENT</strong></p> <p><strong>Categoría:</strong> ${$json.categoria}</p> <p><strong>Resumen:</strong> ${$json.resumen}</p> <p><strong>Justificación:</strong> ${$json.justificacion}</p> <p><strong>Acción recomendada:</strong> ${$json.accion_recomendada}</p> <p><strong>Información adicional sugerida:</strong> ${$json.informacion_faltante}</p> <p><strong>Referencia documental:</strong> ${$json.fuente}</p>  <p><strong>Acción requerida:</strong> Evaluar la anomalía, definir la intervención necesaria y gestionar su atención según los procedimientos de la planta.</p>  <p><strong>Importante:</strong> La clasificación realizada por IA es preliminar. No constituye un diagnóstico confirmado ni una autorización para realizar reparaciones o poner nuevamente en servicio la máquina.</p>  <p>Saludos,<br> Sistema de Gestión de Mantenimiento</p>` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2416,
+        -192
+      ],
+      "id": "f976f841-a129-41a4-b7ec-196c9ab5408b",
+      "name": "Send a message2"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "RECONFIGURAR_EN_N8N",
+          "mode": "list",
+          "cachedResultName": "Respuestas - Solicitud de mantenimiento correctivo"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1900312009,
+          "mode": "list",
+          "cachedResultName": "Seguimiento Proyecto Final"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "ID solicitud": "={{ $json.id_solicitud }}"
+          },
+          "matchingColumns": [
+            "ID solicitud"
+          ],
+          "schema": [
+            {
+              "id": "Fecha de procesamiento",
+              "displayName": "Fecha de procesamiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID máquina",
+              "displayName": "ID máquina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Solicitante",
+              "displayName": "Solicitante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sector",
+              "displayName": "Sector",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tipo de problema",
+              "displayName": "Tipo de problema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Máquina detenida",
+              "displayName": "Máquina detenida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Descripción",
+              "displayName": "Descripción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Decisión IA",
+              "displayName": "Decisión IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Categoría IA",
+              "displayName": "Categoría IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resumen IA",
+              "displayName": "Resumen IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Justificación",
+              "displayName": "Justificación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Acción recomendada",
+              "displayName": "Acción recomendada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Información faltante",
+              "displayName": "Información faltante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Requiere revisión",
+              "displayName": "Requiere revisión",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fuente documental",
+              "displayName": "Fuente documental",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Estado de gestión",
+              "displayName": "Estado de gestión",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Correo solicitante",
+              "displayName": "Correo solicitante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID solicitud",
+              "displayName": "ID solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        -336
+      ],
+      "id": "2cb9837e-c01c-4ec8-9844-c48e10628610",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "=\n{\n  \"Fecha de procesamiento\": \"{{ $now.toFormat('dd/MM/yyyy HH:mm:ss') }}\",\n  \"ID máquina\": \"{{ $json.id_maquina }}\",\n  \"Solicitante\": \"{{ $json.solicitante }}\",\n  \"Sector\": \"{{ $json.sector }}\",\n  \"Tipo de problema\": \"{{ $json.tipo_problema }}\",\n  \"Máquina detenida\": \"{{ $json.maquina_detenida }}\",\n  \"Descripción\": \"{{ $json['Descripción'] }}\",\n  \"Decisión IA\": \"{{ $json.decision }}\",\n  \"Categoría IA\": \"{{ $json.categoria }}\",\n  \"Resumen IA\": \"{{ $json.resumen }}\",\n  \"Justificación\": \"{{ $json.justificacion }}\",\n  \"Acción recomendada\": \"{{ $json.accion_recomendada }}\",\n  \"Información faltante\": \"{{ $json.informacion_faltante }}\",\n  \"Requiere revisión\": \"{{ $json.requiere_revision }}\",\n  \"Fuente documental\": \"{{ $json.fuente }}\",\n  \"Estado de gestión\": \"{{ $json.decision === 'SOLICITAR_DATOS' ? 'Pendiente de información' : $json.decision === 'CONTROL_OPERADOR' ? 'Pendiente de revisión de supervisora' : 'Derivado a Mantenimiento' }}\",\n  \"Correo solicitante\": \"{{ $json.correo_solicitante }}\",\n  \"ID solicitud\": \"{{ $json.id_solicitud }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1696,
+        -336
+      ],
+      "id": "84e747e9-7ded-40ff-9a5f-1886777f0e0c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id_solicitud }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -240
+      ],
+      "id": "39bf3ae9-a37e-473d-ad5e-f3daab880e29",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo_solicitante }}",
+        "subject": "={{ \"Solicitud de mantenimiento incompleta – \" + $json.tipo_maquina }}",
+        "message": "= {{ `<p>Hola ${$json.solicitante},</p>  <p>Recibimos tu solicitud de mantenimiento, pero necesitamos completar algunos datos para poder gestionarla.</p>  <p><strong>Máquina:</strong> ${$json[\"tipo_máquina\"] || \"No informada\"}</p> <p><strong>Sector:</strong> ${$json.sector}</p> <p><strong>Problema reportado:</strong> ${$json.tipo_problema}</p>  <p><strong>Datos pendientes:</strong></p> <ul> ${!String($json.id_maquina || \"\").trim() ? \"<li>Identificación de la máquina.</li>\" : \"\"} ${!String($json[\"Descripción\"] || \"\").trim() ? \"<li>Descripción detallada de la falla.</li>\" : \"\"} </ul>  <p>Por favor, respondé este correo con la información faltante para continuar con la gestión.</p>  <p>Si la máquina presenta una condición potencialmente peligrosa, detené su operación de forma segura y avisá inmediatamente a Supervisión o Mantenimiento.</p>  <p>Saludos,<br>Sistema de Gestión de Mantenimiento</p>` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        208
+      ],
+      "id": "c8443a12-d0f0-4355-ae4d-0c0624d651bd",
+      "name": "Send a message3",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "RECONFIGURAR_EN_N8N",
+          "mode": "list",
+          "cachedResultName": "Respuestas - Solicitud de mantenimiento correctivo"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1900312009,
+          "mode": "list",
+          "cachedResultName": "Seguimiento Proyecto Final"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ID solicitud"
+          ],
+          "schema": [
+            {
+              "id": "Fecha de procesamiento",
+              "displayName": "Fecha de procesamiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID máquina",
+              "displayName": "ID máquina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Solicitante",
+              "displayName": "Solicitante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sector",
+              "displayName": "Sector",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tipo de problema",
+              "displayName": "Tipo de problema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Máquina detenida",
+              "displayName": "Máquina detenida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Descripción",
+              "displayName": "Descripción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Decisión IA",
+              "displayName": "Decisión IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Categoría IA",
+              "displayName": "Categoría IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resumen IA",
+              "displayName": "Resumen IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Justificación",
+              "displayName": "Justificación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Acción recomendada",
+              "displayName": "Acción recomendada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Información faltante",
+              "displayName": "Información faltante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Requiere revisión",
+              "displayName": "Requiere revisión",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fuente documental",
+              "displayName": "Fuente documental",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Estado de gestión",
+              "displayName": "Estado de gestión",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Correo solicitante",
+              "displayName": "Correo solicitante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID solicitud",
+              "displayName": "ID solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        384
+      ],
+      "id": "33ab6a7e-a84a-44e6-bee0-b5b7356612df",
+      "name": "Append or update row in sheet1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const s = item.json;\n\n  const fecha = String(s.fecha_solicitud || \"\");\n  const correo = String(s.correo_solicitante || \"\");\n\n  const id = \"INC_\" +\n    fecha.replace(/\\D/g, \"\") + \"_\" +\n    correo.toLowerCase();\n\n  return {\n    json: {\n      \"ID solicitud\": id,\n      \"Fecha de procesamiento\": $now.toFormat(\"dd/MM/yyyy HH:mm:ss\"),\n      \"ID máquina\": s.id_maquina || \"No informado\",\n      \"Solicitante\": s.solicitante,\n      \"Sector\": s.sector,\n      \"Tipo de problema\": s.tipo_problema,\n      \"Máquina detenida\": s.maquina_detenida,\n      \"Descripción\": s[\"Descripción\"] || \"No informada\",\n      \"Decisión IA\": \"NO EVALUADA\",\n      \"Categoría IA\": \"no_determinada\",\n      \"Resumen IA\": \"Solicitud incompleta\",\n      \"Justificación\": \"Faltan datos obligatorios\",\n      \"Acción recomendada\": \"Completar información\",\n      \"Información faltante\": [\n        !s.id_maquina ? \"Identificación de máquina\" : \"\",\n        !String(s[\"Descripción\"] || \"\").trim()\n          ? \"Descripción de falla\" : \"\"\n      ].filter(Boolean).join(\", \"),\n      \"Requiere revisión\": true,\n      \"Fuente documental\": \"No consultada\",\n      \"Estado de gestión\": \"Pendiente de información\",\n      \"Correo solicitante\": correo\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        384
+      ],
+      "id": "ad08c65f-dfde-401a-a29c-2801424d842e",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "PrepararSolicitud",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PrepararSolicitud": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

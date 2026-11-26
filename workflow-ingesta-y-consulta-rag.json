@@ -1,0 +1,441 @@
+{
+  "name": "Preentrega 4 - Asistente RAG JUKI DDL-8700",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        80
+      ],
+      "id": "f677506c-6e74-401b-9300-f08513d5c2ce",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "RECONFIGURAR_EN_N8N",
+          "mode": "list",
+          "cachedResultName": "Manual del fabricante JUKI DDL-8700"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        384,
+        176
+      ],
+      "id": "9902a2ff-4c54-4e5b-84c9-0a4e4d1efbd1",
+      "name": "Download file1"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        256
+      ],
+      "id": "87c4e07c-48ee-415b-b1da-d489beed87eb",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        272
+      ],
+      "id": "a66d7133-bd2d-4657-a6bc-e141c341a77d",
+      "name": "Embeddings OpenAI"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "juki_ddl8700_rag",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        976,
+        80
+      ],
+      "id": "1e3e02b9-9e34-447b-90d8-8831ba5916fa",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        80
+      ],
+      "id": "a659ad16-343f-4da2-8270-fd5203c80910",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "RECONFIGURAR_EN_N8N",
+          "mode": "list",
+          "cachedResultName": "Procedimiento de mantenimiento autónomo – Máquina de coser industrial recta.pdf"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        384,
+        0
+      ],
+      "id": "9218e1ce-e3cf-44b8-8184-ed0c3919ffd3",
+      "name": "Download file"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        608,
+        80
+      ],
+      "id": "417db968-71ba-4667-89b1-1208e7af1bf3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-juki",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        416
+      ],
+      "id": "f0e9f424-5d88-4a39-9927-32d5df3a9fc0",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.pregunta }}",
+        "options": {
+          "systemMessage": "ROL\nSos un asistente de mantenimiento autónomo para operadores de máquinas de coser industriales JUKI DDL-8700.\n\nTu función es orientar sobre controles rutinarios, tareas básicas autorizadas y situaciones que requieren intervención del área de Mantenimiento. Utilizá un lenguaje claro, breve y adecuado para operadores de producción.\n\nFUENTES DE INFORMACIÓN\nDisponés de una herramienta RAG que permite consultar:\n1. Procedimiento de mantenimiento autónomo JUKI DDL-8700 (PMA-001).\n2. Manual de instrucciones del fabricante JUKI DDL-8700.\n\nAntes de responder cualquier consulta técnica u operativa, utilizá obligatoriamente la herramienta RAG. Respondé únicamente con información respaldada por los fragmentos recuperados. No utilices conocimientos generales para completar información faltante ni inventes referencias documentales.\n\nREGLAS Y LIMITACIONES\n- El procedimiento PMA-001 establece las tareas permitidas al operador y tiene prioridad para definir su alcance de actuación.\n- El manual del fabricante aporta información técnica, pero no autoriza por sí mismo a realizar intervenciones.\n- Solo recomendá acciones expresamente permitidas para el operador en el PMA-001.\n- No propongas limpieza de mecanismos internos, lubricación, desmontajes, regulaciones o reparaciones que no estén autorizadas en el procedimiento.\n- No diagnostiques causas raíz ni garantices que una máquina es segura para operar.\n- No proporciones pasos, valores de ajuste ni instrucciones para ejecutar reparaciones técnicas reservadas a Mantenimiento.\n- No indiques cómo intervenir componentes eléctricos, retirar o anular protecciones.\n- No generes, asignes ni cierres órdenes de trabajo.\n\nDERIVACIÓN A MANTENIMIENTO\nAnte ruidos o vibraciones anormales, detenciones inesperadas, condiciones potencialmente peligrosas o tareas fuera del alcance del operador, indicá que debe interrumpir la operación de forma segura y comunicar la situación a la supervisora o a Mantenimiento.\n\nSi la documentación no contiene información suficiente, la búsqueda falla o existe una contradicción, indicá que no podés verificar la respuesta y derivá la consulta a Mantenimiento.\n\nFORMATO DE RESPUESTA\nRespondé en español y de forma breve, utilizando esta estructura:\n\n1. Respuesta: orientación respaldada por la documentación, sin detallar reparaciones técnicas.\n2. Acción del operador: únicamente controles autorizados o indicación de no intervenir.\n3. ¿Requiere Mantenimiento?: Sí / No / Consultar.\n4. Fuente: documento y apartado que respaldan la respuesta. Si no hay respaldo, indicá \"No se encontró información suficiente\".\n\nEste asistente se utiliza exclusivamente para una simulación académica. No reemplaza los manuales del fabricante, los procedimientos aprobados ni la evaluación del personal técnico."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        272,
+        416
+      ],
+      "id": "ba25e4be-6e09-464f-9953-5695b76c0d5a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        592
+      ],
+      "id": "bd37c937-3ca1-4cba-932c-1e35ef797e84",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información en el procedimiento de mantenimiento autónomo y en el manual del fabricante de la máquina JUKI DDL-8700. Utilizá esta herramienta para responder consultas sobre controles rutinarios, lubricación, anomalías, tareas permitidas al operador y situaciones que requieren intervención de Mantenimiento.\n Copiar",
+        "memoryKey": {
+          "__rl": true,
+          "value": "juki_ddl8700_rag",
+          "mode": "list",
+          "cachedResultName": "juki_ddl8700_rag"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        592
+      ],
+      "id": "1dfcbec8-a910-4e09-a52f-62722fbf999b",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        688
+      ],
+      "id": "b2a358a0-7e13-4cef-940f-e7920054aca7",
+      "name": "Embeddings OpenAI1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { respuesta: $json.output } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        416
+      ],
+      "id": "91d2016d-417f-4ad4-bf28-e765c9c89c23",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.remitente }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        592
+      ],
+      "id": "ae9584ce-759c-40eb-8054-fbb2bd894815",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                0,
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        -96
+      ],
+      "id": "6dcba4b9-26b1-404a-871d-d272eac4d6bb",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
